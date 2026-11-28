@@ -331,6 +331,12 @@ function bildAnzeigeDSNeu() {
     // wrapper, which resolves them to UB Bern info.json tile sources and
     // stitches the spread (verso left, recto right).
     renderSpread('osdSpread', bildURLv, bildURLr);
+
+    // No Abschnitte: outer and inner arrows share the first/last limit
+    const blaetter = blattInfoData.blattInfo;
+    const amAnfang = dpSlide === blaetter[0].dpSlide;
+    const amEnde = dpSlide === blaetter[blaetter.length - 1].dpSlide;
+    setArrowState({ first: !amAnfang, prev: !amAnfang, next: !amEnde, last: !amEnde });
 }
 
 // Zoom is now continuous in OpenSeadragon; the old 50/100/150 modes all map

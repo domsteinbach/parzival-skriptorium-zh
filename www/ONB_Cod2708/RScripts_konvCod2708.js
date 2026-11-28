@@ -459,7 +459,7 @@ function goNextBook() {
 function goPrevBook() {
 	if (aktBuch > 0) {
 		document.naviHSR.selectBook.selectedIndex = (--aktBuch + 1);
-	} else if ((aktBuch == 1) || (curSlide > 1)) {
+	} else if ((aktBuch == 1) || (parseInt(curSlide) > firstPageDS)) {
 		document.naviHSR.selectBook.selectedIndex = (aktBuch + 1);
 	} else {
 		return;
@@ -1171,7 +1171,20 @@ function bildAnzeigeDS() {
 	if (typeof renderSpread === 'function') {
 		renderSpread('osdSpread', bildURLv, bildURLr);
 	}
+	updateArrowState();
 	return true;
+}
+
+// Disable the arrows whose click would do nothing (same conditions as
+// goPrevPage/goNextPage/goPrevBook/goNextBook).
+function updateArrowState() {
+	if (typeof setArrowState !== 'function') return;
+	setArrowState({
+		first: aktBuch > 0 || parseInt(curSlide) > firstPageDS,
+		prev: parseInt(curSlide) > firstPageDS,
+		next: parseInt(curSlide) < lastPageDS,
+		last: aktBuch < lastbook
+	});
 }
 
 
