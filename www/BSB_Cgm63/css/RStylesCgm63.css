@@ -110,9 +110,9 @@ form[name="naviHSR"] {
 #dropdown, #blatt, #submitBlatt, #vers, #submitVers, #handschrift { display: inline-flex; align-items: flex-start; }
 #lbl_blatt, #lbl_vers { display: inline-block; }
 #blattInput, #versInput { width: 4em; }
-/* Fixed, wider width so long option labels are clipped (ellipsis) in the
-   closed select instead of stretching or overflowing the header. */
-#handMenu    { width: 22em; max-width: 22em; text-overflow: ellipsis; white-space: nowrap; overflow: hidden; }
+/* Compact: the closed select always shows just "Handschriften" (it resets
+   after a jump); the opened list widens to the full manuscript labels. */
+#handMenu    { width: 9.5em; max-width: 9.5em; text-overflow: ellipsis; white-space: nowrap; overflow: hidden; }
 
 /* Match select's internal text-left padding so versAnzeige lines up
    with the option text visible in #buchMenu. */
