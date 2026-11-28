@@ -139,7 +139,9 @@ form[name="naviHSR"] {
    right stay put across pages and manuscripts; longer text wraps instead
    (e.g. the four Willehalm verse ranges). */
 #versAnzeige  { width: 18em; white-space: normal; }
-#lagenAnzeige { width: 15em; white-space: normal; }
+/* Lage text: as wide as the Lage symbol (128px) by default, grows with
+   longer text up to 15em, then wraps onto its second line. */
+#lagenAnzeige { width: fit-content; min-width: 128px; max-width: 15em; white-space: normal; }
 /* Bl. and Schreiber take the width of the input row above them without
    widening it (width 0 + min-width 100%); longer text such as BSB's
    "Einband hinten außen" wraps. */
