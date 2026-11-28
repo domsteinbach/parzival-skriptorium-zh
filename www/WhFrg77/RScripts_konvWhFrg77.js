@@ -112,7 +112,7 @@ document.addEventListener("DOMContentLoaded", function () {
         MM_jumpHandschrift();
     });
     document.getElementById("blaettern1").addEventListener("mouseover", function () {
-        Tip('vorheriger Abschnitt');
+        Tip('erstes Blatt');
     });
 
     document.getElementById("blaettern1").addEventListener("mouseout", function () {
@@ -148,7 +148,7 @@ document.addEventListener("DOMContentLoaded", function () {
     });
 
     document.getElementById("blaettern4").addEventListener("mouseover", function () {
-        Tip('nächster Abschnitt');
+        Tip('letztes Blatt');
     });
 
     document.getElementById("blaettern4").addEventListener("mouseout", function () {
@@ -447,10 +447,18 @@ function MM_jumpMenuParts() {
     return;
 }
 
+// No Abschnitte in the fragments: the outer arrows jump to the first /
+// last preserved leaf instead.
+function goToBlattIdx(idx) {
+    currentSlide = idx;
+    resetDPSlide();
+    bildAnzeigeDSNeu();
+}
+
 function goNextBook() {
-    return;
+    goToBlattIdx(blattInfoData.blattInfo.length - 1);
 }
 
 function goPrevBook() {
-    return;
+    goToBlattIdx(0);
 }
