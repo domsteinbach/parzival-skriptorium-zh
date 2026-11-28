@@ -153,7 +153,7 @@ document.addEventListener("DOMContentLoaded", function() {
         MM_jumpHandschrift();
     });
 	document.getElementById("blaettern1").addEventListener("mouseover", function() {
-        Tip('vorheriger Abschnitt');
+        Tip(lastbook > 0 ? 'vorheriger Abschnitt' : 'erstes Blatt');
     });
 
     document.getElementById("blaettern1").addEventListener("mouseout", function() {
@@ -189,7 +189,7 @@ document.addEventListener("DOMContentLoaded", function() {
     });
 
     document.getElementById("blaettern4").addEventListener("mouseover", function() {
-        Tip('nächster Abschnitt');
+        Tip(lastbook > 0 ? 'nächster Abschnitt' : 'letztes Blatt');
     });
 
     document.getElementById("blaettern4").addEventListener("mouseout", function() {
@@ -403,7 +403,20 @@ function MM_jumpHandschrift(){
 	}
 }
 			
+// Without Abschnitte (lastbook == 0) the outer arrows jump to the first /
+// last existing double page instead of a section.
+function goToDoppelseite(slide) {
+	curSlide = slide;
+	addChar = '';
+	rectoVerso = 'v';
+	window.localStorage.setItem('localStoreCurSlide', curSlide);
+	window.localStorage.setItem('localStoreRectoVerso', rectoVerso);
+	window.localStorage.setItem('localStoreAddChar', addChar);
+	bildAnzeigeDS();
+}
+
 function goNextBook () {
+	if (lastbook === 0) { goToDoppelseite(lastPageDS); return; }
 	if (aktBuch < lastbook) {
 		document.naviHSR.selectBook.selectedIndex = (++aktBuch + 1);
 	} else {return;}
@@ -454,9 +467,10 @@ function goNextBook () {
 
 
 function goPrevBook () {
+	if (lastbook === 0) { goToDoppelseite(firstPageDS); return; }
 	if (aktBuch > 0) {
 		document.naviHSR.selectBook.selectedIndex = (--aktBuch + 1);
-	} else if ((aktBuch == 1) || (curSlide > 1)) {
+	} else if ((aktBuch == 1) || (parseInt(curSlide) > firstPageDS)) {
 		document.naviHSR.selectBook.selectedIndex = (aktBuch + 1);
 	} else {
 		return;
@@ -1221,7 +1235,22 @@ function bildAnzeigeDS() {
 	if (typeof renderSpread === 'function') {
 		renderSpread('osdSpread', bildURLv, bildURLr);
 	}
+	updateArrowState();
 	return true;
+}
+
+// Disable the arrows whose click would do nothing (same conditions as
+// goPrevPage/goNextPage/goPrevBook/goNextBook).
+function updateArrowState() {
+	if (typeof setArrowState !== 'function') return;
+	var amAnfang = parseInt(curSlide) <= firstPageDS;
+	var amEnde = parseInt(curSlide) >= lastPageDS;
+	setArrowState({
+		first: lastbook > 0 ? (aktBuch > 0 || !amAnfang) : !amAnfang,
+		prev: !amAnfang,
+		next: !amEnde,
+		last: lastbook > 0 ? aktBuch < lastbook : !amEnde
+	});
 }
 
 

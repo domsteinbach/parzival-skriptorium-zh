@@ -367,6 +367,27 @@
     }
   };
 
+  // --- arrow enabled/disabled state ------------------------------------
+  // window.setArrowState({ first, prev, next, last }): each flag true means
+  // that arrow (blaettern1..4) is usable. A disabled arrow is faded and
+  // ignores clicks and hover; the viewers call this after every page render.
+  (function injectArrowStyle() {
+    if (document.getElementById('osdViewer-arrow-style')) return;
+    var style = document.createElement('style');
+    style.id = 'osdViewer-arrow-style';
+    style.textContent =
+      '.blaettern-disabled{opacity:0.3;cursor:default;pointer-events:none;}';
+    document.head.appendChild(style);
+  })();
+
+  window.setArrowState = function (state) {
+    var ids = { first: 'blaettern1', prev: 'blaettern2', next: 'blaettern3', last: 'blaettern4' };
+    Object.keys(ids).forEach(function (k) {
+      var el = document.getElementById(ids[k]);
+      if (el) el.classList.toggle('blaettern-disabled', state[k] === false);
+    });
+  };
+
   // --- arrow-key page turning ------------------------------------------
   function isEditableTarget(t) {
     if (!t) return false;

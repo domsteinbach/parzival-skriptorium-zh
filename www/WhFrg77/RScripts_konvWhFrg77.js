@@ -112,7 +112,7 @@ document.addEventListener("DOMContentLoaded", function () {
         MM_jumpHandschrift();
     });
     document.getElementById("blaettern1").addEventListener("mouseover", function () {
-        Tip('vorheriger Abschnitt');
+        Tip('erstes Blatt');
     });
 
     document.getElementById("blaettern1").addEventListener("mouseout", function () {
@@ -148,7 +148,7 @@ document.addEventListener("DOMContentLoaded", function () {
     });
 
     document.getElementById("blaettern4").addEventListener("mouseover", function () {
-        Tip('nächster Abschnitt');
+        Tip('letztes Blatt');
     });
 
     document.getElementById("blaettern4").addEventListener("mouseout", function () {
@@ -331,6 +331,12 @@ function bildAnzeigeDSNeu() {
     // wrapper, which resolves them to UB Bern info.json tile sources and
     // stitches the spread (verso left, recto right).
     renderSpread('osdSpread', bildURLv, bildURLr);
+
+    // No Abschnitte: outer and inner arrows share the first/last limit
+    const blaetter = blattInfoData.blattInfo;
+    const amAnfang = dpSlide === blaetter[0].dpSlide;
+    const amEnde = dpSlide === blaetter[blaetter.length - 1].dpSlide;
+    setArrowState({ first: !amAnfang, prev: !amAnfang, next: !amEnde, last: !amEnde });
 }
 
 // Zoom is now continuous in OpenSeadragon; the old 50/100/150 modes all map
@@ -387,20 +393,41 @@ function submitenter(myfield, e) {
     return true;
 }
 
-// get the value of the blatt input and navigate to that blatt/ double page
+// get the value of the blatt input and navigate to that blatt/ double page.
+// Accepts "9", "9r", "09v"; a bare number means its recto (or the verso if
+// only that is preserved). Leaves that the fragment lacks get a message.
 function checkSeitenEingabe() {
-    const seitenEingabe = document.naviHSR.Blatt.value;
-    blattIdx = blattInfoData.blattInfo.findIndex(b => b.blatt.includes(seitenEingabe));
-    if (blattIdx > -1) { // if something is found
-        // set the slides
-        currentSlide = blattIdx;
-        resetDPSlide();
-        if (zoom === 50) {
-            bildAnzeigeDSNeu();
-        } else {
-            bildAnzeigeESNeu();
-        }
+    const blattInfo = blattInfoData.blattInfo;
+    const eingabe = document.naviHSR.Blatt.value.trim().toLowerCase().replace(/^0+/, '');
+    if (!eingabe) {
+        document.naviHSR.Blatt.value = "";
+        return;
     }
+    const m = eingabe.match(/^(\d+)([rv])?$/);
+    if (!m) {
+        alert("Bitte geben Sie eine gültige Blattanzeige ein (z. B. " + blattInfo[0].blatt + ").");
+        return;
+    }
+    const kandidaten = m[2] ? [eingabe] : [m[1] + 'r', m[1] + 'v'];
+    let blattIdx = -1;
+    for (const k of kandidaten) {
+        blattIdx = blattInfo.findIndex(b => b.blatt === k);
+        if (blattIdx > -1) break;
+    }
+    if (blattIdx === -1) {
+        const vorhanden = [...new Set(blattInfo.map(b => b.blatt.replace(/[rv]$/, '')))];
+        alert("Bl. " + eingabe + " ist in diesem Fragment nicht überliefert.\n" +
+              "Vorhandene Blätter: " + vorhanden.join(', ') + ".");
+        return;
+    }
+    currentSlide = blattIdx;
+    resetDPSlide();
+    if (zoom === 50) {
+        bildAnzeigeDSNeu();
+    } else {
+        bildAnzeigeESNeu();
+    }
+    document.naviHSR.Blatt.value = "";
 }
 
 // get the value of the vers input and navigate to the double page containing it
@@ -426,10 +453,18 @@ function MM_jumpMenuParts() {
     return;
 }
 
+// No Abschnitte in the fragments: the outer arrows jump to the first /
+// last preserved leaf instead.
+function goToBlattIdx(idx) {
+    currentSlide = idx;
+    resetDPSlide();
+    bildAnzeigeDSNeu();
+}
+
 function goNextBook() {
-    return;
+    goToBlattIdx(blattInfoData.blattInfo.length - 1);
 }
 
 function goPrevBook() {
-    return;
+    goToBlattIdx(0);
 }
